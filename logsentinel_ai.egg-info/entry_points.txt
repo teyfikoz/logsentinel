@@ -1,0 +1,2 @@
+[console_scripts]
+logsentinel-mcp = logsentinel.mcp_server:mcp.run

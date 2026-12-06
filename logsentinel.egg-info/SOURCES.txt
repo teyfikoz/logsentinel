@@ -1,0 +1,15 @@
+README.md
+pyproject.toml
+logsentinel/__init__.py
+logsentinel/detector.py
+logsentinel/mcp_server.py
+logsentinel/ml_model.py
+logsentinel/schemas.py
+logsentinel/version.py
+logsentinel.egg-info/PKG-INFO
+logsentinel.egg-info/SOURCES.txt
+logsentinel.egg-info/dependency_links.txt
+logsentinel.egg-info/entry_points.txt
+logsentinel.egg-info/requires.txt
+logsentinel.egg-info/top_level.txt
+tests/test_basic.py
