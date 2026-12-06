@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tey-logsentinel"
-version = "1.0.0"
+version = "1.0.1"
 description = "Log anomaly detection & root cause engine — ONNX model, MCP server, zero config"
 readme = "README.md"
 requires-python = ">=3.10"
