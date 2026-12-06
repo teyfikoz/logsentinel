@@ -1,6 +1,6 @@
 Metadata-Version: 2.4
 Name: tey-logsentinel
-Version: 1.0.0
+Version: 1.0.2
 Summary: Log anomaly detection & root cause engine — ONNX model, MCP server, zero config
 Author-email: Teyfik Öz <teyfikoz@yahoo.com>
 License: MIT

@@ -57,14 +57,24 @@ class LogSentinel:
         entry = LogEntry(message=message, level=level, component=component)
         result = self._detector.detect(message, level, component)
         root = self._rce.analyze(message)
+        # Use ml root_cause_hint when available; fall back to RootCauseEngine only when empty
+        hint = result.root_cause_hint if result.root_cause_hint else root.get("category", "unknown")
         return {
             "anomaly": result.anomaly,
             "score": result.score,
             "confidence": result.confidence,
-            "root_cause_hint": result.root_cause_hint or root.get("category", "unknown"),
+            "root_cause_hint": hint,
             "level": level,
             "component": component,
         }
 
     def analyze_batch(self, messages: list) -> list:
-        return [self.analyze(m) if isinstance(m, str) else self.analyze(**m) for m in messages]
+        results = []
+        for m in messages:
+            if isinstance(m, str):
+                results.append(self.analyze(m))
+            elif isinstance(m, dict):
+                results.append(self.analyze(**m))
+            else:
+                raise TypeError(f"analyze_batch expects str or dict items, got {type(m).__name__}")
+        return results

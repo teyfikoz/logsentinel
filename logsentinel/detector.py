@@ -9,26 +9,30 @@ LEVEL_WEIGHTS = {
     "WARNING": 0.4, "WARN": 0.3,
     "INFO": 0.05, "DEBUG": 0.02,
 }
+# DB patterns listed first so they take priority over generic "connection refused"
 ANOMALY_PATTERNS = [
+    (re.compile(r"postgresql|mysql|sqlite|mongodb|redis|port 5432|port 3306|db connection|query failed|database error", re.I), 0.75, "db"),
     (re.compile(r"exception|traceback|stack trace", re.I), 0.7, "Exception detected"),
-    (re.compile(r"connection refused|timed? ?out|unreachable", re.I), 0.65, "Connectivity issue"),
-    # Extended memory patterns
+    (re.compile(r"connection refused|timed? ?out|unreachable|ECONNREFUSED|ETIMEDOUT|connection reset", re.I), 0.65, "Connectivity issue"),
     (re.compile(r"out of memory|oom|oom killer|heap|gc overhead|killed", re.I), 0.8, "Memory pressure"),
-    # Extended disk patterns
-    (re.compile(r"disk full|no space left|quota exceeded|no space on device", re.I), 0.9, "Disk issue"),
-    (re.compile(r"authentication failed|unauthorized|403|401", re.I), 0.6, "Auth failure"),
-    # Extended crash patterns
-    (re.compile(r"segfault|segmentation fault|core dump|signal \d+", re.I), 0.95, "Process crash"),
+    (re.compile(r"disk full|no space left|quota exceeded|no space on device|ENOSPC|i/o error", re.I), 0.9, "Disk issue"),
+    (re.compile(r"authentication failed|unauthorized|403|401|permission denied|access denied", re.I), 0.6, "Auth failure"),
+    (re.compile(r"segfault|segmentation fault|core dump|signal \d+|panic|fatal error", re.I), 0.95, "Process crash"),
 ]
 
 
 def rule_based_analyze(entry: LogEntry) -> AnomalyResult:
     base = LEVEL_WEIGHTS.get(entry.level.upper(), 0.05)
     hint = ""
+    best_pattern_weight = 0.0
     for pattern, weight, description in ANOMALY_PATTERNS:
         if pattern.search(entry.message):
+            # Update base score if pattern weight is higher
             if weight > base:
                 base = weight
+            # Pick the highest-weight pattern as the hint (first DB pattern wins ties)
+            if weight > best_pattern_weight:
+                best_pattern_weight = weight
                 hint = description
 
     anomaly = base >= 0.5
