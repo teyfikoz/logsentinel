@@ -2,7 +2,7 @@ import logsentinel
 
 
 def test_version():
-    assert logsentinel.__version__ == "1.0.3"
+    assert logsentinel.__version__ == "1.0.4"
 
 
 def test_import():

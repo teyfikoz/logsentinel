@@ -31,7 +31,9 @@ def _expected(comment: str):
     if any(x in e for x in ("~", "≈", "...", "…", "e.g", "etc")):
         return None
     try:
-        return repr(ast.literal_eval(e))
+        value = ast.literal_eval(e)
+        # print() shows strings without quotes, so a quoted comment means the bare text
+        return value if isinstance(value, str) else repr(value)
     except Exception:
         return e if re.fullmatch(r"[\w.\-+%/:]+", e) else None
 
